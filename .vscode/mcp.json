@@ -1,0 +1,14 @@
+{
+	"servers": {
+		"StdioServer": {
+			"type": "stdio",
+			"command": "dotnet",
+			"args": [
+				"run",
+				"--project",
+				"StdioServer/StdioServer.csproj"
+			]
+		}
+	},
+	"inputs": []
+}
