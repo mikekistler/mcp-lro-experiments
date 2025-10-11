@@ -14,7 +14,12 @@ internal class RandomNumberTools
         [Description("Maximum value (exclusive)")] int max = 100)
     {
         // Add a delay to simulate a long-running operation
-        System.Threading.Thread.Sleep(30 * 60 * 1000);
+        // Get the delay from environment variable
+        var delayStr = Environment.GetEnvironmentVariable("DELAY");
+        if (int.TryParse(delayStr, out int delay))
+        {
+            System.Threading.Thread.Sleep(delay * 1000);
+        }
         return Random.Shared.Next(min, max);
     }
 
