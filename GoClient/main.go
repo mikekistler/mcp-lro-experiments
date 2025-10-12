@@ -116,8 +116,9 @@ func run() error {
 	}
 
 	// Read the results of the get_random_number calls
-	fmt.Println("\nReading results of get_random_number calls...")
-	for i, result := range results {
+	fmt.Println("\nReading results of get_random_number calls in reverse order...")
+	for i := len(results) - 1; i >= 0; i-- {
+		result := results[i]
 		if result.err != nil {
 			fmt.Printf("Result of get_random_number call %d: Error: %v\n", i+1, result.err)
 			continue

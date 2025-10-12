@@ -64,8 +64,8 @@ foreach (var block in stringResult.Content)
     }
 }
 
-Console.WriteLine($"Reading results of get_random_number calls...");
-for (int i = 0; i < callTasks.Count; i++)
+Console.WriteLine($"Reading results of get_random_number calls in reverse order...");
+for (int i = callTasks.Count - 1; i >= 0; i--)
 {
     var numberResult = await callTasks[i];
     Console.WriteLine($"Result of get_random_number call {i + 1}:");

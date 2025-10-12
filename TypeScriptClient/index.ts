@@ -68,8 +68,8 @@ async function main() {
     }
 
     // Read the results of the get_random_number calls
-    console.log("\nReading results of get_random_number calls...");
-    for (let i = 0; i < callPromises.length; i++) {
+    console.log("\nReading results of get_random_number calls in reverse order...");
+    for (let i = callPromises.length - 1; i >= 0; i--) {
       const numberResult = await callPromises[i];
       console.log(`Result of get_random_number call ${i + 1}:`);
       for (const block of numberResult.content) {

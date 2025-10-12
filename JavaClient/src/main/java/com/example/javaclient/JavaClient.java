@@ -80,8 +80,8 @@ public class JavaClient {
             }
 
             // Read the results of the get_random_number calls
-            System.out.println("\nReading results of get_random_number calls...");
-            for (int i = 0; i < callFutures.size(); i++) {
+            System.out.println("\nReading results of get_random_number calls in reverse order...");
+            for (int i = callFutures.size() - 1; i >= 0; i--) {
                 var numberResult = callFutures.get(i).get();
                 System.out.println("Result of get_random_number call " + (i + 1) + ":");
                 for (var content : numberResult.content()) {

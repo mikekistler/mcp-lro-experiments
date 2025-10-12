@@ -52,8 +52,8 @@ async def main():
                     print(f"  Received unexpected result content of type {type(block).__name__}")
 
             # Read the results of the get_random_number calls
-            print("\nReading results of get_random_number calls...")
-            for i, task in enumerate(call_tasks, start=1):
+            print("\nReading results of get_random_number calls in reverse order...")
+            for i, task in enumerate(reversed(call_tasks), start=1):
                 number_result = await task
                 print(f"Result of get_random_number call {i}:")
                 for block in number_result.content:
