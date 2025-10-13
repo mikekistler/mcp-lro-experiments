@@ -4,7 +4,9 @@ import (
 	"context"
 	"fmt"
 	"log"
-	"sync"
+	"os"
+	"strconv"
+	"time"
 
 	"github.com/mark3labs/mcp-go/client"
 	"github.com/mark3labs/mcp-go/mcp"
@@ -17,7 +19,18 @@ func main() {
 }
 
 func run() error {
-	ctx := context.Background()
+	// Get delay from environment variable (in minutes) and add 1 minute buffer
+	delayMinutes := 1 // default
+	if delayEnv := os.Getenv("DELAY"); delayEnv != "" {
+		if delay, err := strconv.Atoi(delayEnv); err == nil {
+			delayMinutes = delay + 1
+		}
+	}
+	timeout := time.Duration(delayMinutes) * time.Minute
+
+	// Create a context with timeout to handle long-running tool calls
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
 
 	// Create stdio client
 	mcpClient, err := client.NewStdioMCPClient("dotnet", nil, "run", "--project", "../StdioServer")
@@ -52,44 +65,21 @@ func run() error {
 		fmt.Printf("  - %s\n", tool.Name)
 	}
 
-	// Call the get_random_number tool 5 times without blocking
-	fmt.Println("\nCalling get_random_number tool 5 times without blocking...")
+	// Call the get_random_number tool and measure duration
+	fmt.Println("\nCalling get_random_number")
 
-	type callResult struct {
-		index  int
-		result *mcp.CallToolResult
-		err    error
-	}
-
-	// Create channels and wait group for concurrent calls
-	resultChan := make(chan callResult, 5)
-	var wg sync.WaitGroup
-
-	// Start 5 concurrent calls to get_random_number
-	for i := 0; i < 5; i++ {
-		wg.Add(1)
-		go func(index int) {
-			defer wg.Done()
-			req := mcp.CallToolRequest{}
-			req.Params.Name = "get_random_number"
-			req.Params.Arguments = map[string]interface{}{}
-			result, err := mcpClient.CallTool(ctx, req)
-			resultChan <- callResult{index: index, result: result, err: err}
-		}(i)
-	}
-
-	// Call get_random_string once and block until it completes
-	fmt.Println("\nCalling get_random_string tool once and blocking until it completes...")
-	stringReq := mcp.CallToolRequest{}
-	stringReq.Params.Name = "get_random_string"
-	stringReq.Params.Arguments = map[string]interface{}{}
-	stringResult, err := mcpClient.CallTool(ctx, stringReq)
+	startTime := time.Now()
+	numberReq := mcp.CallToolRequest{}
+	numberReq.Params.Name = "get_random_number"
+	numberReq.Params.Arguments = map[string]interface{}{}
+	numberResult, err := mcpClient.CallTool(ctx, numberReq)
 	if err != nil {
-		return fmt.Errorf("failed to call get_random_string: %w", err)
+		return fmt.Errorf("failed to call get_random_number: %w", err)
 	}
+	duration := time.Since(startTime).Seconds()
 
-	fmt.Println("Result of get_random_string:")
-	for _, content := range stringResult.Content {
+	fmt.Println("Result of get_random_number call:")
+	for _, content := range numberResult.Content {
 		if contentMap, ok := content.(map[string]interface{}); ok {
 			if text, exists := contentMap["text"]; exists {
 				fmt.Printf("  %v\n", text)
@@ -103,42 +93,7 @@ func run() error {
 		}
 	}
 
-	// Close the result channel after all goroutines complete
-	go func() {
-		wg.Wait()
-		close(resultChan)
-	}()
-
-	// Collect results in order
-	results := make([]callResult, 5)
-	for result := range resultChan {
-		results[result.index] = result
-	}
-
-	// Read the results of the get_random_number calls
-	fmt.Println("\nReading results of get_random_number calls in reverse order...")
-	for i := len(results) - 1; i >= 0; i-- {
-		result := results[i]
-		if result.err != nil {
-			fmt.Printf("Result of get_random_number call %d: Error: %v\n", i+1, result.err)
-			continue
-		}
-
-		fmt.Printf("Result of get_random_number call %d:\n", i+1)
-		for _, content := range result.result.Content {
-			if contentMap, ok := content.(map[string]interface{}); ok {
-				if text, exists := contentMap["text"]; exists {
-					fmt.Printf("  %v\n", text)
-				} else {
-					fmt.Printf("  Received unexpected result content: %v\n", contentMap)
-				}
-			} else if textContent, ok := content.(mcp.TextContent); ok {
-				fmt.Printf("  %s\n", textContent.Text)
-			} else {
-				fmt.Printf("  Received unexpected result content of type %T\n", content)
-			}
-		}
-	}
+	fmt.Printf("get_random_number call completed in %.1f s\n", duration)
 
 	return nil
 }
