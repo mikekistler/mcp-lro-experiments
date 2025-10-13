@@ -18,7 +18,7 @@ internal class RandomNumberTools
         var delayStr = Environment.GetEnvironmentVariable("DELAY");
         if (int.TryParse(delayStr, out int delay))
         {
-            System.Threading.Thread.Sleep(delay * 1000);
+            System.Threading.Thread.Sleep(delay * 60 * 1000);
         }
         return Random.Shared.Next(min, max);
     }

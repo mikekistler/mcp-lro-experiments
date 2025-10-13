@@ -33,53 +33,32 @@ async function main() {
       console.log(`  - ${tool.name}`);
     }
 
-    // Call the get_random_number tool 5 times without blocking
-    console.log("\nCalling get_random_number tool 5 times without blocking...");
+    // Call the get_random_number tool and print the result and duration of the call
+    console.log("\nCalling get_random_number");
 
-    const callPromises: Promise<any>[] = [];
-    for (let i = 0; i < 5; i++) {
-      const promise = client.callTool({
+    const startTime = Date.now();
+    const numberResult = await client.callTool(
+      {
         name: "get_random_number",
         arguments: {},
-      });
-      callPromises.push(promise);
-    }
-
-    // Call get_random_string once and block until it completes
-    console.log(
-      "\nCalling get_random_string tool once and blocking until it completes..."
+      },
+      undefined, // resultSchema parameter
+      {
+        timeout: (Number(process.env.DELAY) + 1) * 60 * 1000,
+      }
     );
-    const stringResult = await client.callTool({
-      name: "get_random_string",
-      arguments: {},
-    });
+    const duration = (Date.now() - startTime) / 1000;
 
-    console.log("Result of get_random_string:");
-    if (Array.isArray(stringResult.content)) {
-      for (const block of stringResult.content as Array<TextContent>) {
+    console.log("Result of get_random_number call:");
+    if (Array.isArray(numberResult.content)) {
+      for (const block of numberResult.content as Array<TextContent>) {
         if (block.type === "text") {
           console.log(`  ${block.text}`);
-        } else {
-          console.log(`  Received unexpected result content of type ${block.type}`);
-        }
-      }
-    } else {
-      console.log("  Received unexpected result: content is not an array");
-    }
-
-    // Read the results of the get_random_number calls
-    console.log("\nReading results of get_random_number calls in reverse order...");
-    for (let i = callPromises.length - 1; i >= 0; i--) {
-      const numberResult = await callPromises[i];
-      console.log(`Result of get_random_number call ${i + 1}:`);
-      for (const block of numberResult.content) {
-        if (block.type === "text") {
-          console.log(`  ${block.text}`);
-        } else {
-          console.log(`  Received unexpected result content of type ${block.type}`);
         }
       }
     }
+
+    console.log(`get_random_number call completed in ${duration} s`);
   } finally {
     // Close the connection
     await client.close();
