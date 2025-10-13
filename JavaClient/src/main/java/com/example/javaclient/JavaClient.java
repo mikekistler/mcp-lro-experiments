@@ -5,10 +5,8 @@ import io.modelcontextprotocol.client.transport.ServerParameters;
 import io.modelcontextprotocol.client.transport.StdioClientTransport;
 import io.modelcontextprotocol.spec.McpSchema;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 
 public class JavaClient {
 
@@ -23,6 +21,18 @@ public class JavaClient {
     }
 
     public void run() throws Exception {
+        // Get delay from environment variable (in minutes) and add 1 minute buffer
+        int delayMinutes = 1; // default
+        String delayEnv = System.getenv("DELAY");
+        if (delayEnv != null && !delayEnv.isEmpty()) {
+            try {
+                delayMinutes = Integer.parseInt(delayEnv) + 1;
+            } catch (NumberFormatException e) {
+                // Use default if parsing fails
+            }
+        }
+        java.time.Duration timeout = java.time.Duration.ofMinutes(delayMinutes);
+
         // Create server parameters for stdio transport
         ServerParameters params = ServerParameters.builder("dotnet")
                 .args(List.of("run", "--project", "../StdioServer"))
@@ -31,10 +41,10 @@ public class JavaClient {
         // Create stdio client transport
         var transport = new StdioClientTransport(params);
 
-        // Create client
+        // Create client with timeout configured for long-running tool calls
         var clientSpec = McpClient.sync(transport)
                 .clientInfo(new McpSchema.Implementation("JavaClient", "1.0.0"))
-                .requestTimeout(java.time.Duration.ofSeconds(30));
+                .requestTimeout(timeout);
 
         var client = clientSpec.build();
 
@@ -49,29 +59,16 @@ public class JavaClient {
                 System.out.println("  - " + tool.name());
             }
 
-            // Call the get_random_number tool 5 times without blocking
-            System.out.println("\nCalling get_random_number tool 5 times without blocking...");
+            // Call the get_random_number tool and measure duration
+            System.out.println("\nCalling get_random_number");
 
-            List<CompletableFuture<McpSchema.CallToolResult>> callFutures = new ArrayList<>();
-            for (int i = 0; i < 5; i++) {
-                var request = new McpSchema.CallToolRequest("get_random_number", new HashMap<>());
-                CompletableFuture<McpSchema.CallToolResult> future = CompletableFuture.supplyAsync(() -> {
-                    try {
-                        return client.callTool(request);
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
-                    }
-                });
-                callFutures.add(future);
-            }
+            long startTime = System.currentTimeMillis();
+            var numberRequest = new McpSchema.CallToolRequest("get_random_number", new HashMap<>());
+            var numberResult = client.callTool(numberRequest);
+            double duration = (System.currentTimeMillis() - startTime) / 1000.0;
 
-            // Call get_random_string once and block until it completes
-            System.out.println("\nCalling get_random_string tool once and blocking until it completes...");
-            var stringRequest = new McpSchema.CallToolRequest("get_random_string", new HashMap<>());
-            var stringResult = client.callTool(stringRequest);
-
-            System.out.println("Result of get_random_string:");
-            for (var content : stringResult.content()) {
+            System.out.println("Result of get_random_number call:");
+            for (var content : numberResult.content()) {
                 if (content instanceof McpSchema.TextContent textContent) {
                     System.out.println("  " + textContent.text());
                 } else {
@@ -79,19 +76,7 @@ public class JavaClient {
                 }
             }
 
-            // Read the results of the get_random_number calls
-            System.out.println("\nReading results of get_random_number calls in reverse order...");
-            for (int i = callFutures.size() - 1; i >= 0; i--) {
-                var numberResult = callFutures.get(i).get();
-                System.out.println("Result of get_random_number call " + (i + 1) + ":");
-                for (var content : numberResult.content()) {
-                    if (content instanceof McpSchema.TextContent textContent) {
-                        System.out.println("  " + textContent.text());
-                    } else {
-                        System.out.println("  Received unexpected result content of type " + content.getClass().getName());
-                    }
-                }
-            }
+            System.out.printf("get_random_number call completed in %.1f s%n", duration);
 
         } finally {
             // Close the client and transport
