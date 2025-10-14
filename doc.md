@@ -76,3 +76,15 @@ In comparison with SEP 1391, this approach has several advantages. It:
 
 - Requires no new protocol messages
 - Avoids complexity for MCP hosts by embedding the necessary feature into the client / transport.
+
+## Backwards compatibility
+
+This approach is fully backwards compatible. Existing MCP clients and hosts that use the Streamable HTTP transport will continue to work as before. Support for long-running tool calls would be enabled transparently for clients / servers using a new protocol version.
+
+## Reference Implementation
+
+I have a working prototype of the server side of this design in the C# SDK.
+
+https://github.com/mikekistler/csharp-sdk/tree/simple-lros
+
+The implementation is less than 200 lines of code, including comments.
