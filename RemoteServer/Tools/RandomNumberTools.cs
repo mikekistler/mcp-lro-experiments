@@ -7,15 +7,24 @@ using ModelContextProtocol.Server;
 /// </summary>
 internal class RandomNumberTools
 {
+    private static int delayInSeconds = 0;
+
+    [McpServerTool]
+    [Description("Sets the delay in seconds for simulating long-running operations.")]
+    public void SetDelay(
+        [Description("Delay in seconds")] int delayInSeconds)
+    {
+        RandomNumberTools.delayInSeconds = delayInSeconds;
+    }
+
     [McpServerTool]
     [Description("Generates a random number between the specified minimum and maximum values.")]
     public int GetRandomNumber(
         [Description("Minimum value (inclusive)")] int min = 0,
         [Description("Maximum value (exclusive)")] int max = 100)
     {
-
         // Add a delay to simulate a long-running operation
-        // System.Threading.Thread.Sleep(30 * 60 * 1000);
+        System.Threading.Thread.Sleep(delayInSeconds * 1000);
         return Random.Shared.Next(min, max);
     }
 
@@ -31,7 +40,7 @@ internal class RandomNumberTools
             randomString[i] = chars[Random.Shared.Next(chars.Length)];
         }
         // Add a delay to simulate a long-running operation
-        // System.Threading.Thread.Sleep(30*60*1000);
+        System.Threading.Thread.Sleep(delayInSeconds * 1000);
         return new string(randomString);
     }
 }

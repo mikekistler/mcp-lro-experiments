@@ -4,6 +4,13 @@ using ModelContextProtocol.Protocol;
 using System.Diagnostics;
 using System.Linq;
 
+// Parse command line argument for delay in seconds
+int delayInSeconds = 0;
+if (args.Length > 0 && int.TryParse(args[0], out int parsedDelay))
+{
+    delayInSeconds = parsedDelay;
+}
+
 // var endpoint = Environment.GetEnvironmentVariable("ENDPOINT") ?? "http://localhost:3001";
 
 // var clientTransport = new HttpClientTransport(new()
@@ -35,6 +42,17 @@ var tools = await mcpClient.ListToolsAsync();
 foreach (var tool in tools)
 {
     Console.WriteLine($"Connected to server with tools: {tool.Name}");
+}
+
+// Set delay if specified
+if (delayInSeconds > 0)
+{
+    Console.WriteLine($"Setting delay to {delayInSeconds} seconds");
+    var setDelayArgs = new Dictionary<string, object?>
+    {
+        { "delayInSeconds", delayInSeconds }
+    };
+    await mcpClient.CallToolAsync(toolName: "set_delay", arguments: setDelayArgs);
 }
 
 // Call the get_random_number tool and print the result and duration of the call
