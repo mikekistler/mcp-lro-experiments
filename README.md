@@ -44,3 +44,23 @@ Example log output for 120 second delay:
 2025-10-02 10:13:29.586 [warning] [server stderr] info: ModelContextProtocol.Server.McpServer[1867955179]
 2025-10-02 10:13:29.586 [warning] [server stderr]       Server (StdioServer 1.0.0.0), Client (Visual Studio Code 1.104.2) method 'tools/call' request handler completed.
 ```
+
+## HTTPServer
+
+| Delay (s)  | Result    |
+|------------|-----------|
+| 10         | Success   |
+| 30         | Success   |
+| 60         | Success   |
+| 90         | Success   |
+| 120        | Success   |
+| 180        | Success   |
+| 240        | Success   |
+| 300        | Success   |
+| 360        | Success   |
+| 480        | Success   |
+| 600        | Success   |
+| 900        | Success   |
+| 1200       | Success   |
+| 1500       | Success   |
+| 1800       | Success   |

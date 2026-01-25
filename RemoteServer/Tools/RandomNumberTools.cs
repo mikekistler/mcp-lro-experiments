@@ -11,10 +11,11 @@ internal class RandomNumberTools
 
     [McpServerTool]
     [Description("Sets the delay in seconds for simulating long-running operations.")]
-    public void SetDelay(
+    public string SetDelay(
         [Description("Delay in seconds")] int delayInSeconds)
     {
         RandomNumberTools.delayInSeconds = delayInSeconds;
+        return $"Delay set to {delayInSeconds} seconds";
     }
 
     [McpServerTool]

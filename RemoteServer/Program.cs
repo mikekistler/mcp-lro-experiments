@@ -1,7 +1,9 @@
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddMcpServer()
-    .WithHttpTransport()
+    .WithHttpTransport(
+        options => options.EventStreamStore = new SimpleSseEventStreamStore()
+    )
     .WithTools<RandomNumberTools>();
 
 var app = builder.Build();

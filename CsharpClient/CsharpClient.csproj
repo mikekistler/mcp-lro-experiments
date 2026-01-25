@@ -9,7 +9,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="ModelContextProtocol" Version="0.4.0-preview.2" />
+    <!-- <PackageReference Include="ModelContextProtocol" Version="0.4.0-preview.2" /> -->
+    <ProjectReference Include="../../../modelcontextprotocol/csharp-sdk/src/ModelContextProtocol.AspNetCore/ModelContextProtocol.AspNetCore.csproj" />
   </ItemGroup>
 
 </Project>

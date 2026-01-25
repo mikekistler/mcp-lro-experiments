@@ -1,8 +1,6 @@
-using System.Text.Json;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using System.Diagnostics;
-using System.Linq;
 
 // Parse command line argument for delay in seconds
 int delayInSeconds = 0;
@@ -11,21 +9,21 @@ if (args.Length > 0 && int.TryParse(args[0], out int parsedDelay))
     delayInSeconds = parsedDelay;
 }
 
-// var endpoint = Environment.GetEnvironmentVariable("ENDPOINT") ?? "http://localhost:3001";
+var endpoint = Environment.GetEnvironmentVariable("ENDPOINT") ?? "http://localhost:5199";
 
-// var clientTransport = new HttpClientTransport(new()
-// {
-//     Endpoint = new Uri(endpoint),
-//     TransportMode = HttpTransportMode.StreamableHttp,
-// });
-
-var clientTransport = new StdioClientTransport(new ()
+var clientTransport = new HttpClientTransport(new()
 {
-    Command = "dotnet",
-    Arguments = new[] { "run" },
-    WorkingDirectory = "../StdioServer",
-    Name = "StdioServer"
+    Endpoint = new Uri(endpoint),
+    TransportMode = HttpTransportMode.StreamableHttp,
 });
+
+// var clientTransport = new StdioClientTransport(new ()
+// {
+//     Command = "dotnet",
+//     Arguments = new[] { "run" },
+//     WorkingDirectory = "../StdioServer",
+//     Name = "StdioServer"
+// });
 
 McpClientOptions options = new()
 {
@@ -39,10 +37,7 @@ McpClientOptions options = new()
 await using var mcpClient = await McpClient.CreateAsync(clientTransport, options);
 
 var tools = await mcpClient.ListToolsAsync();
-foreach (var tool in tools)
-{
-    Console.WriteLine($"Connected to server with tools: {tool.Name}");
-}
+Console.WriteLine($"Connected to server with tools: {string.Join(", ", tools.Select(t => t.Name))}");
 
 // Set delay if specified
 if (delayInSeconds > 0)

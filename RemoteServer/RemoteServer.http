@@ -48,7 +48,6 @@ MCP-Protocol-Version: 2025-06-18
 
 ###
 
-
 POST {{HostAddress}}/
 Accept: application/json, text/event-stream
 Content-Type: application/json
