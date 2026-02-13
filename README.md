@@ -64,3 +64,14 @@ Example log output for 120 second delay:
 | 1200       | Success   |
 | 1500       | Success   |
 | 1800       | Success   |
+
+If the EventStreamStore is disabled, LRO tool calls fail with this error:
+> The request was canceled due to the configured HttpClient.Timeout of 100 seconds elapsing.
+
+More things to explore:
+
+- How can the server disconnect a client while an LRO is in progress?
+- Can the server selectively buffer events -- e.g. discard progress events but keep completion events?
+- What are best practices for the server to avoid resource exhaustion with many concurrent LROs?
+- How to handle reconnecting to servers behind load balancers?
+- Can the server influence the "retry-after" time for polling?

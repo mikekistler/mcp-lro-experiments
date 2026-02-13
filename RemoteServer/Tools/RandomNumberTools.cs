@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 
 /// <summary>
@@ -31,17 +32,24 @@ internal class RandomNumberTools
 
     [McpServerTool]
     [Description("Generates a random string of the specified length.")]
-    public string GetRandomString(
+    public async Task<string> GetRandomString(
+        RequestContext<CallToolRequestParams> context,
         [Description("Length of the random string")] int length = 10)
     {
+        // Server decides to disconnect the stream and switch to polling
+        await context.EnablePollingAsync(retryInterval: TimeSpan.FromSeconds(delayInSeconds));
+
         const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
         var randomString = new char[length];
         for (int i = 0; i < length; i++)
         {
             randomString[i] = chars[Random.Shared.Next(chars.Length)];
         }
-        // Add a delay to simulate a long-running operation
-        System.Threading.Thread.Sleep(delayInSeconds * 1000);
+        // No delay. We want the tool to complete quickly after switching to polling.
+        // to test whether the client respects the retry interval.
+
+        // Now test how it works when a tool takes a little longer to complete.
+        await Task.Delay((delayInSeconds+5) * 1000);
         return new string(randomString);
     }
 }

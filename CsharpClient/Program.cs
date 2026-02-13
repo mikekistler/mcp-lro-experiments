@@ -52,14 +52,30 @@ if (delayInSeconds > 0)
 
 // Call the get_random_number tool and print the result and duration of the call
 
-Console.WriteLine($"Calling get_random_number");
+{
+    Console.WriteLine($"Calling get_random_number");
 
-var stopwatch = Stopwatch.StartNew();
-var numberResult = await mcpClient.CallToolAsync(toolName: "get_random_number");
-stopwatch.Stop();
+    var stopwatch = Stopwatch.StartNew();
+    var numberResult = await mcpClient.CallToolAsync(toolName: "get_random_number");
+    stopwatch.Stop();
 
-Console.Write($"Result of get_random_number call: ");
-var textBlock = numberResult.Content.OfType<TextContentBlock>().First();
-Console.WriteLine(textBlock.Text);
+    Console.Write($"Result of get_random_number call: ");
+    var textBlock = numberResult.Content.OfType<TextContentBlock>().First();
+    Console.WriteLine(textBlock.Text);
 
-Console.WriteLine($"get_random_number call completed in {stopwatch.ElapsedMilliseconds / 1000.0} s");
+    Console.WriteLine($"get_random_number call completed in {stopwatch.ElapsedMilliseconds / 1000.0} s");
+}
+
+{
+    Console.WriteLine($"Calling get_random_string");
+
+    var stopwatch = Stopwatch.StartNew();
+    var stringResult = await mcpClient.CallToolAsync(toolName: "get_random_string");
+    stopwatch.Stop();
+
+    Console.Write($"Result of get_random_string call: ");
+    var textBlock = stringResult.Content.OfType<TextContentBlock>().First();
+    Console.WriteLine(textBlock.Text);
+
+    Console.WriteLine($"get_random_string call completed in {stopwatch.ElapsedMilliseconds / 1000.0} s");
+}
